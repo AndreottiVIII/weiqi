@@ -618,7 +618,8 @@ function loginForm(onDone, suggest) {
   const msg = h('p', { class: 'feedback', 'aria-live': 'polite' });
   const done = () => { toast('Sei dentro: i progressi ora sono condivisi.', 'gold'); applyTheme(); (onDone || render)(); };
   // passo 2: scegli chi sei tra i giocatori già entrati, o entra come nuovo
-  function chooseStep(players) {
+  // se il nome è già scritto (benvenuto) si entra direttamente, senza la domanda "Chi sei?"
+  function chooseStep(players, auto) {
     box.innerHTML = '';
     const nome = h('input', { type: 'text', value: (suggest && suggest()) || Store.data.name || '', placeholder: 'il tuo nome', autocomplete: 'given-name', maxlength: 24, 'aria-label': 'Il tuo nome' });
     const go = async name => {
@@ -630,13 +631,14 @@ function loginForm(onDone, suggest) {
       h('form', { class: 'login-row', onsubmit: e => { e.preventDefault(); if (nome.value.trim()) go(nome.value.trim()); } }, nome,
         h('button', { class: 'btn' + (players.length ? '' : ' primary'), type: 'submit' }, players.length ? 'Sono un altro' : 'Sono io')),
       players.length ? h('p', { class: 'dim small' }, 'Se è la prima volta che entri, scrivi il tuo nome. Se sei già entrato su un altro dispositivo, tocca il tuo nome.') : null, msg);
+    if (auto) go(auto);
   }
   // passo 1: la password
   const pw = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'la password di Weiqi', 'aria-label': 'Password', required: true });
   const sub = h('button', { class: 'btn primary', type: 'submit' }, 'Entra');
   box.append(h('form', { class: 'login-row', onsubmit: async e => {
     e.preventDefault(); sub.disabled = true; msg.className = 'feedback info'; msg.textContent = 'Apro…';
-    try { const players = await Sync.unlock(pw.value); msg.textContent = ''; chooseStep(players); }
+    try { const players = await Sync.unlock(pw.value); msg.textContent = ''; chooseStep(players, suggest && suggest()); }
     catch (err) { msg.className = 'feedback bad'; msg.textContent = err.message; sub.disabled = false; }
   } }, pw, sub), msg);
   return box;
