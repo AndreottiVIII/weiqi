@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 token-progressi.txt
+
+# lanciatore locale
+Cambia password.bat

@@ -24,6 +24,6 @@ try { python tools\cifra_chiave.py } finally { Remove-Item Env:CP28_PASSWORD -Er
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $ErrorActionPreference = "Continue"   # git scrive avvisi (CRLF) su stderr: non sono errori
 git add js/chiave.js
-git commit -m "Chiave online cifrata`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -m "Chiave online cifrata"
 git push
 Write-Host "Fatto: tra un minuto il sito chiede la password. Ricordatela tutti e due." -ForegroundColor Green
