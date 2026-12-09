@@ -135,7 +135,9 @@ function mergeData(a, b) {
   out.live = [...lm.values()].sort((x, y) => y.date.localeCompare(x.date)); out.liveDeleted = [...del];
   out.quiz = (a.quiz && b.quiz) ? (a.quiz.n >= b.quiz.n ? a.quiz : b.quiz) : (a.quiz || b.quiz || null);
   out.skipLock = Object.assign({}, b.skipLock || {}, a.skipLock || {});
+  // ciò che è già stato visto o scelto su un dispositivo resta tale su tutti
   out.seen = Object.assign({}, b.seen || {}, a.seen || {});
+  for (const k in b.seen || {}) if (b.seen[k] && !out.seen[k]) out.seen[k] = b.seen[k];
   out.daily = a.daily && (!b.daily || a.daily.date >= b.daily.date) ? a.daily : b.daily;
   out.rival = a.rival || null;
   out.updated = Math.max(a.updated || 0, b.updated || 0);
