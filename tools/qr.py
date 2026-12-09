@@ -7,7 +7,7 @@ import segno
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = sys.argv[1] if len(sys.argv) > 1 else 'https://andreottiviii-progetti.github.io/capodanno-28/#benvenuto'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'https://davidecaniatti.com/weiqi/#benvenuto'
 OUT = os.path.join(ROOT, 'stampa'); os.makedirs(OUT, exist_ok=True)
 FIELD, GOLD, RED, PAPER, INK = (20, 33, 61), (226, 176, 92), (184, 54, 31), (247, 230, 204), (20, 33, 61)
 

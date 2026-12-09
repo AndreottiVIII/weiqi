@@ -19,7 +19,7 @@ function buildChrome() {
   const side = $('#side'), tabs = $('#tabs');
   side.innerHTML = ''; tabs.innerHTML = '';
   side.append(
-    h('a', { class: 'brand', href: '#oggi' }, h('span', { class: 'seal-big', 'aria-hidden': 'true' }, '圍', h('br'), '棋'), h('span', {}, 'Capodanno 28')),
+    h('a', { class: 'brand', href: '#oggi' }, h('span', { class: 'seal-big', 'aria-hidden': 'true' }, '圍', h('br'), '棋'), h('span', {}, 'Weiqi')),
     h('div', { class: 'side-filo', id: 'sideFilo' }),
     h('nav', { class: 'side-nav', 'aria-label': 'Sezioni' }, ...NAV.map(([id, label]) => h('a', { href: '#' + id, 'data-v': id }, label))),
     h('button', { class: 'office-btn', type: 'button', onclick: () => Office.show(), title: 'Il vostro tappeto a tutto schermo, come salvaschermo' }, 'Modalità ufficio', h('kbd', {}, 'Esc')),
@@ -165,7 +165,9 @@ function viewToday(view) {
   if (iphone && !Store.data.seen.home) view.append(h('div', { class: 'banner' }, h('b', {}, 'Mettilo sulla schermata Home'),
     h('span', { class: 'dim' }, ': tocca Condividi (il quadrato con la freccia) e poi Aggiungi alla schermata Home. Nell\'app scrivi di nuovo la password: per l\'iPhone è un posto diverso da Safari. '),
     btn('Fatto', () => { Store.data.seen.home = true; Store.save(); render(); }, 'ghost small')));
-  if (Sync.on && !Sync.logged) view.append(h('a', { class: 'banner', href: '#impostazioni' }, h('b', {}, 'Entra con la password'), h('span', { class: 'dim' }, ' per avere gli stessi progressi su computer e telefono e vedere le perle dell\'altro.')));
+  if (Sync.on && !Sync.logged && !Store.data.seen.noLogin) view.append(h('div', { class: 'banner' },
+    h('a', { href: '#impostazioni' }, h('b', {}, 'Entra con la password'), h('span', { class: 'dim' }, ' per avere gli stessi progressi su computer e telefono e vedere le perle dell\'altro. ')),
+    btn('Gioco senza', () => { Store.data.seen.noLogin = true; Store.save(); render(); }, 'ghost small')));
   view.append(head, playHost, strip);
   if (d.idx >= d.items.length) return dailyDone(playHost);
   runSeries(playHost, d.items, {
@@ -347,7 +349,7 @@ function viewGame(view) {
 function viewChallenge(view) {
   const d = Store.data, riv = d.rival, ws = weekStart();
   const mine = Store.perleWeek(d.days, ws), theirs = riv ? Store.perleWeek(riv.d, ws) : 0;
-  const me = d.name || 'Tu', her = riv ? riv.n : '[Lei]';
+  const me = d.name || 'Tu', her = riv ? riv.n : 'Avversario';
   view.append(pageHead(weekLabel(ws), 'La sfida', 'Chi si allena di più in settimana, da lunedì a domenica, sabato al goban riceve pietre di vantaggio.'));
   const noRival = Sync.logged ? 'non è ancora entrata' : Sync.on ? 'entra per vederle' : 'manca il suo codice';
   const score = h('section', { class: 'score card' },
@@ -386,7 +388,7 @@ function viewChallenge(view) {
     const paste = h('textarea', { class: 'code', rows: 3, placeholder: 'Incolla qui il codice ricevuto (comincia con CP28-)', 'aria-label': 'Codice ricevuto' });
     const msg = h('p', { class: 'feedback', 'aria-live': 'polite' });
     const share = async () => {
-      const text = `Le mie perle di Capodanno 28. Incolla questo codice nella Sfida: ${code}`;
+      const text = `Le mie perle di Weiqi. Incolla questo codice nella Sfida: ${code}`;
       try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(text); msg.className = 'feedback good'; msg.textContent = 'Copiato: incollalo in un messaggio per lei.'; } catch (e) { ta.select(); msg.textContent = 'Seleziona il codice e copialo.'; }
     };
@@ -630,7 +632,7 @@ function loginForm(onDone, suggest) {
       players.length ? h('p', { class: 'dim small' }, 'Se è la prima volta che entri, scrivi il tuo nome. Se sei già entrato su un altro dispositivo, tocca il tuo nome.') : null, msg);
   }
   // passo 1: la password
-  const pw = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'la password di Capodanno 28', 'aria-label': 'Password', required: true });
+  const pw = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'la password di Weiqi', 'aria-label': 'Password', required: true });
   const sub = h('button', { class: 'btn primary', type: 'submit' }, 'Entra');
   box.append(h('form', { class: 'login-row', onsubmit: async e => {
     e.preventDefault(); sub.disabled = true; msg.className = 'feedback info'; msg.textContent = 'Apro…';
@@ -685,12 +687,12 @@ function viewSettings(view) {
   const msg = h('p', { class: 'feedback', 'aria-live': 'polite' });
   const exp = () => {
     const blob = new Blob([JSON.stringify(Store.data, null, 1)], { type: 'application/json' });
-    const a = h('a', { href: URL.createObjectURL(blob), download: `capodanno28-${(d.name || 'progressi').toLowerCase()}-${today()}.json` }); document.body.append(a); a.click(); a.remove();
+    const a = h('a', { href: URL.createObjectURL(blob), download: `weiqi-${(d.name || 'progressi').toLowerCase()}-${today()}.json` }); document.body.append(a); a.click(); a.remove();
   };
   const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'sr-only', id: 'impFile', onchange: async e => {
     const f = e.target.files[0]; if (!f) return;
     try { const data = JSON.parse(await f.text()); if (!data || !data.days) throw new Error(); if (!confirm('Sostituire i progressi di questo dispositivo con quelli del file?')) return; Store.data = Object.assign(DEFAULT_DATA(), data); Store.save(); applyTheme(); msg.className = 'feedback good'; msg.textContent = 'Progressi caricati.'; }
-    catch (err) { msg.className = 'feedback bad'; msg.textContent = 'Il file non sembra un salvataggio di Capodanno 28.'; }
+    catch (err) { msg.className = 'feedback bad'; msg.textContent = 'Il file non sembra un salvataggio di Weiqi.'; }
   } });
   view.append(h('section', { class: 'card' }, h('h2', {}, 'Copia di sicurezza'),
     h('p', { class: 'dim' }, 'I progressi stanno solo su questo dispositivo. Per passarli dal computer al telefono (o viceversa) scarica il file e caricalo dall\'altra parte.'),
@@ -723,7 +725,7 @@ function viewWelcome(view) {
     h('img', { class: 'w-peonie', src: 'img/orn/peonia-1.svg', alt: '' }),
     h('div', { class: 'w-card' },
       h('span', { class: 'seal-big', 'aria-hidden': 'true' }, '圍', h('br'), '棋'),
-      h('p', { class: 'kicker' }, 'Capodanno 28'),
+      h('p', { class: 'kicker' }, 'Weiqi'),
       h('h1', {}, W.titolo), msg, h('p', { class: 'w-firma' }, W.firma),
       h('div', { class: 'w-setup' },
         h('p', { class: 'dim' }, 'Nella scatola c\'è un goban vero. Qui c\'è dove imparare a usarlo: cinque, dieci minuti al giorno.'),
