@@ -1,4 +1,6 @@
-# Capodanno 28
+# Weiqi
+
+Online su https://davidecaniatti.com/weiqi/ (non indicizzato).
 
 Un sito di go per due, installabile su iPhone come un'app. Lezioni brevi, oltre duemila problemi verificati da un risolutore, partita aiutata contro il computer e una sfida settimanale a perle. Stile: tappeti Nichols di Tientsin.
 

@@ -1,4 +1,4 @@
-# Diario di Capodanno 28
+# Diario di Weiqi (nome di lavoro: Capodanno 28)
 
 ## Stato al 30/11/2026
 
@@ -20,3 +20,4 @@
 - 29/10: debug completo, tolti 9 problemi che bloccavano a metà; progressi online col token come il quiz Aia o non Aia (Supabase abbandonato); repository privato creato; chiave senza scadenza (scelta di Davide); 13×13 con 160 problemi verificati e 3 lezioni.
 - 17/11: repository spostato nell'organizzazione andreottiviii-progetti (nuovo indirizzo).
 - 30/11: QR rigenerato sul nuovo indirizzo; aggiunti CLAUDE.md e questo diario.
+- 09/12: il gioco si chiama **Weiqi** (scelta di Davide, nome ovunque). Va su davidecaniatti.com/weiqi (repo pubblico AndreottiVIII/weiqi), non indicizzato (noindex, fuori sitemap, nessun link dal sito). Aperto a tutti senza codice: la password serve solo a Davide e a lei per i progressi online (stessa password, poi "Chi sei?"). Benvenuto: nome e colori ora restano anche entrando con la password; avviso su iPhone per la schermata Home; l'invito a entrare si chiude con "Gioco senza". QR rigenerato su https://davidecaniatti.com/weiqi/#benvenuto.
