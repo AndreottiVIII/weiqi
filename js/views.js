@@ -161,6 +161,10 @@ function viewToday(view) {
     h('a', { class: 'quick-card', href: '#partita' }, h('span', { class: 'qc-t' }, 'Partita'), h('span', { class: 'dim' }, cfgLabel(Store.data.game))),
     h('a', { class: 'quick-card', href: '#maestro' }, h('span', { class: 'qc-t' }, 'Il maestro'), h('span', { class: 'dim' }, 'domande e spiegazioni')),
     h('a', { class: 'quick-card', href: '#problemi' }, h('span', { class: 'qc-t' }, 'Problemi'), h('span', { class: 'dim' }, `${CATALOG.length} problemi, livello ${catCurrentLevel() + 1}`))));
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+  if (iphone && !Store.data.seen.home) view.append(h('div', { class: 'banner' }, h('b', {}, 'Mettilo sulla schermata Home'),
+    h('span', { class: 'dim' }, ': tocca Condividi (il quadrato con la freccia) e poi Aggiungi alla schermata Home. Nell\'app scrivi di nuovo la password: per l\'iPhone è un posto diverso da Safari. '),
+    btn('Fatto', () => { Store.data.seen.home = true; Store.save(); render(); }, 'ghost small')));
   if (Sync.on && !Sync.logged) view.append(h('a', { class: 'banner', href: '#impostazioni' }, h('b', {}, 'Entra con la password'), h('span', { class: 'dim' }, ' per avere gli stessi progressi su computer e telefono e vedere le perle dell\'altro.')));
   view.append(head, playHost, strip);
   if (d.idx >= d.items.length) return dailyDone(playHost);
@@ -607,14 +611,14 @@ function viewProgress(view) {
 }
 
 // ---------- Accesso online: password, poi chi sei ----------
-function loginForm(onDone) {
+function loginForm(onDone, suggest) {
   const box = h('div', { class: 'login' });
   const msg = h('p', { class: 'feedback', 'aria-live': 'polite' });
   const done = () => { toast('Sei dentro: i progressi ora sono condivisi.', 'gold'); applyTheme(); (onDone || render)(); };
   // passo 2: scegli chi sei tra i giocatori già entrati, o entra come nuovo
   function chooseStep(players) {
     box.innerHTML = '';
-    const nome = h('input', { type: 'text', value: Store.data.name || '', placeholder: 'il tuo nome', autocomplete: 'given-name', maxlength: 24, 'aria-label': 'Il tuo nome' });
+    const nome = h('input', { type: 'text', value: (suggest && suggest()) || Store.data.name || '', placeholder: 'il tuo nome', autocomplete: 'given-name', maxlength: 24, 'aria-label': 'Il tuo nome' });
     const go = async name => {
       msg.className = 'feedback info'; msg.textContent = 'Scarico i progressi…';
       try { await Sync.choose(name); msg.textContent = ''; done(); } catch (err) { msg.className = 'feedback bad'; msg.textContent = err.message; }
@@ -706,8 +710,11 @@ function viewWelcome(view) {
   let pal = d.palette;
   const pals = h('div', { class: 'swatches' }, ...PALETTES.map(([id, label]) => h('button', { type: 'button', class: 'swatch sw-' + id + (pal === id ? ' on' : ''), 'aria-pressed': String(pal === id), onclick: e => { pal = id; d.palette = id; applyTheme(); $$('.swatch', pals).forEach(b => { b.classList.toggle('on', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); }); } }, h('span', { class: 'sw-chip' }, h('i'), h('i'), h('i')), label)));
   const start = () => {
-    d.name = name.value.trim(); d.palette = pal; d.seen.welcome = true;
-    if (!d.seen.colore) { d.colore = d.name && !d.rival ? 'rosa' : d.colore; d.seen.colore = true; }
+    // dopo l'accesso online Store.data è un oggetto nuovo: si scrive sempre su quello attuale
+    const D = Store.data;
+    D.name = (Sync.logged && Sync.who) || name.value.trim() || D.name; D.palette = pal; D.seen.welcome = true;
+    // il benvenuto del QR è suo: rosa peonia, salvo che l'altro l'abbia già preso
+    if (!D.seen.colore) { D.colore = D.rival && D.rival.c === 'rosa' ? 'oro' : 'rosa'; D.seen.colore = true; }
     Store.save(); applyTheme(); go('oggi');
   };
   const msg = h('p', { class: 'w-msg' }); setText(msg, W.messaggio, { plain: true });
@@ -722,7 +729,7 @@ function viewWelcome(view) {
         h('p', { class: 'dim' }, 'Nella scatola c\'è un goban vero. Qui c\'è dove imparare a usarlo: cinque, dieci minuti al giorno.'),
         h('label', { class: 'field' }, h('span', {}, 'Come ti chiami'), name),
         h('div', { class: 'field' }, h('span', {}, 'Scegli il tuo tappeto'), pals),
-        Sync.on && !Sync.logged ? h('div', { class: 'field' }, h('span', {}, 'Entra con la password che ti ha dato [nome]'), loginForm(start)) : null,
+        Sync.on && !Sync.logged ? h('div', { class: 'field' }, h('span', {}, `Entra con la password che ti ha dato ${W.firma}`), loginForm(start, () => name.value.trim())) : null,
         h('div', { class: 'actions' }, btn(Sync.on && !Sync.logged ? 'Comincia senza entrare' : 'Cominciamo', start, Sync.on && !Sync.logged ? 'ghost' : 'primary big'))))));
 }
 
