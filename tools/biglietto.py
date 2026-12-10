@@ -15,7 +15,7 @@ os.makedirs(OUT, exist_ok=True)
 
 TESTO = {
     'titolo1': 'Buon compleanno,',
-    'nome': 'Giulia',
+    'nome': 'Giulia!',
     'riga': 'Il goban è nella scatola. Qui c’è chi ti insegna a usarlo.',
     'didascalia': 'davidecaniatti.com/weiqi',
     'passi': ['Inquadra il codice con la fotocamera', 'Scrivi il tuo nome e la password',
@@ -81,15 +81,20 @@ def passi_html():
 def bozza_a(drago=False):
     W, H = 148, 210
     band = []
-    # fila di piccoli motivi nella seconda fascia (7-21 mm), alternati
-    giro = ['pipistrello-1', 'pipistrello-1']
-    k = 0
-    for x in range(30, W - 22, 15):
-        for y in (8.5, H - 19.5):
-            band.append(f'<img class="abs" src="{orn(giro[k % 2])}" style="left:{x - 5}mm;top:{y}mm;width:10mm;height:11mm;object-fit:contain">'); k += 1
-    for y in range(32, H - 24, 15):
-        for x in (8.5, W - 19.5):
-            band.append(f'<img class="abs" src="{orn(giro[k % 2])}" style="left:{x}mm;top:{y - 5.5}mm;width:11mm;height:11mm;object-fit:contain">'); k += 1
+    # fregio nella seconda fascia (7-21 mm), simmetrico come nei tappeti:
+    # in alto e in basso gli animali, ai lati piante e oggetti (un disegno per famiglia, il più quadrato)
+    animali = ['gru-3', 'fenice-5', 'carpa-2', 'drago-6', 'pipistrello-2', 'farfalla-1', 'uccello-3']
+    lati = ['loto-1', 'crisantemo-5', 'pino-2', 'bambu-4', 'vaso-2', 'nuvola-4', 'antichita-5', 'incensiere-2', 'pruno-5', 'roccia-2', 'onda-2']
+    xs = list(range(30, W - 22, 15))
+    ys = list(range(32, H - 24, 15))
+    for i, x in enumerate(xs):
+        nome = animali[i % len(animali)]
+        for y in (8, H - 20):
+            band.append(f'<img class="abs" src="{orn(nome)}" style="left:{x - 6}mm;top:{y}mm;width:12mm;height:12mm;object-fit:contain">')
+    for i, y in enumerate(ys):
+        nome = lati[i % len(lati)]
+        for x in (8, W - 20):
+            band.append(f'<img class="abs" src="{orn(nome)}" style="left:{x}mm;top:{y - 6}mm;width:12mm;height:12mm;object-fit:contain">')
     for (x, y) in ((7, 7), (W - 21, 7), (7, H - 21), (W - 21, H - 21)):
         band.append(f'<img class="abs" src="{orn("peonia-2")}" style="left:{x}mm;top:{y}mm;width:14mm;height:14mm;object-fit:contain">')
     css = f"""
@@ -109,11 +114,11 @@ def bozza_a(drago=False):
   {'' if drago else '<span class="seal" style="width:9mm;height:9mm;font-size:9pt">圍<br>棋</span>'}
   <p class="tit" style="font-size:15pt;margin-top:{0 if drago else 4}mm">{TESTO['titolo1']}</p>
   <p class="tit" style="font-size:30pt">{TESTO['nome']}</p>
-  <p style="font-size:8.6pt;color:#F5EBD9;opacity:.85;margin-top:1.5mm;max-width:80mm">{TESTO['riga']}</p>
+  {'' if drago else f'<p style="font-size:8.6pt;color:#F5EBD9;opacity:.85;margin-top:1.5mm;max-width:80mm">{TESTO["riga"]}</p>'}
  </div>
- <svg class="med" viewBox="0 0 100 100" style="top:{64 if drago else 52}mm;width:{66 if drago else 80}mm;height:{66 if drago else 80}mm"><path d="{lobi(12, 49, .07)}" fill="#1B2B4F" stroke="#E2B05C" stroke-width=".8"/><path d="{lobi(12, 45, .07)}" fill="none" stroke="#E2B05C" stroke-width=".35"/></svg>
- <div class="med qrbox" style="top:{80 if drago else 73}mm;width:{34 if drago else 38}mm;height:{34 if drago else 38}mm">{qr_svg()}</div>
- <div class="col" style="left:0;right:0;top:{132 if drago else 134}mm;color:#E2B05C"><p style="font-size:9pt;letter-spacing:.04em">{TESTO['didascalia']}</p></div>
+ <svg class="med" viewBox="0 0 100 100" style="top:{61 if drago else 52}mm;width:{66 if drago else 80}mm;height:{66 if drago else 80}mm"><path d="{lobi(12, 49, .07)}" fill="#1B2B4F" stroke="#E2B05C" stroke-width=".8"/><path d="{lobi(12, 45, .07)}" fill="none" stroke="#E2B05C" stroke-width=".35"/></svg>
+ <div class="med qrbox" style="top:{77 if drago else 73}mm;width:{34 if drago else 38}mm;height:{34 if drago else 38}mm">{qr_svg()}</div>
+ <div class="col" style="left:0;right:0;top:{130 if drago else 134}mm;color:#E2B05C"><p style="font-size:9pt;letter-spacing:.04em">{TESTO['didascalia']}</p></div>
  <div class="abs" style="left:11mm;right:11mm;top:141mm;color:#F5EBD9;font-size:8.2pt;line-height:1.45">{passi_html()}</div>
  <div class="abs pw" style="left:11mm;width:52mm;bottom:5mm;color:#AEB7CF">password<i style="flex:1"></i></div>
  <p class="abs firma" style="right:11mm;bottom:4mm;color:#E2B05C;font-size:13pt">{TESTO['firma']}</p>
