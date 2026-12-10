@@ -10,8 +10,8 @@ const CONFIG = {
 
   // Schermata di benvenuto (QR nella scatola: indirizzo del sito + #benvenuto)
   benvenuto: {
-    titolo: 'Buon compleanno, [Lei]',
-    messaggio: '[Qui il tuo messaggio di compleanno. Due o tre frasi: escono impaginate su un fondo di tappeto, tra il drago e le peonie.]',
-    firma: '[nome]',
+    titolo: 'Buon compleanno, Giulia',
+    messaggio: 'Brava che sei sopravvissuta al club dei 27, ora ecco un gioco per anziani!',
+    firma: 'Davide',
   },
 };

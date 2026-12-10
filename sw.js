@@ -1,7 +1,7 @@
 // Service worker: il sito funziona anche senza internet.
 // Con la rete chiede sempre prima i file nuovi; la copia salvata serve solo offline.
 // A ogni pubblicazione cambia VERSION.
-const VERSION = 'weiqi-2026-12-09-3';
+const VERSION = 'weiqi-2026-12-10-1';
 importScripts('js/ornamenti.js');
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
